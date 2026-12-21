@@ -47,7 +47,6 @@ function loadGame(){
  }catch(err){console.warn('Save data could not be loaded',err)}
 }
 loadGame();
-$('save').onclick=()=>saveGame(false);
 setInterval(()=>{if(!paused&&!dead)saveGame(true)},15000);
 addEventListener('pagehide',()=>{if(!dead)saveGame(true)});
 
