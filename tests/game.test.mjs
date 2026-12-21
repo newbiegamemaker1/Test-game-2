@@ -44,7 +44,7 @@ test('dead runs cannot be autosaved or restored as a live survivor', () => {
 });
 
 test('pause, resume and restart controls are wired', () => {
-  for (const token of ['function pauseGame(', 'function restartRun(){dead=true;localStorage.removeItem(SAVE_KEY)', 'Escape']) {
+  for (const token of ['function pauseGame(', 'function restartRun(){dead=true;paused=false;localStorage.removeItem(SAVE_KEY)', 'Escape']) {
     assert.ok(html.includes(token), 'missing pause feature: ' + token);
   }
 });
