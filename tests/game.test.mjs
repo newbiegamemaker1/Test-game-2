@@ -48,3 +48,9 @@ test('pause, resume and restart controls are wired', () => {
     assert.ok(html.includes(token), 'missing pause feature: ' + token);
   }
 });
+
+test('outpost mission tracks objectives and awards its completion reward once', () => {
+  for (const token of ['Caches 0/3', 'supplies>=3&&kills>=2', 'OUTPOST SECURED', 'scrap+=10', 'missionComplete']) {
+    assert.ok(html.includes(token), 'missing mission logic: ' + token);
+  }
+});
