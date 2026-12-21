@@ -4,49 +4,47 @@ import { readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const moduleScript = html.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+const moduleStart = html.indexOf('<script type="module">');
+const moduleEnd = html.indexOf('</script>', moduleStart);
+const moduleScript = moduleStart >= 0 && moduleEnd > moduleStart
+  ? html.slice(moduleStart + '<script type="module">'.length, moduleEnd)
+  : '';
 
 test('game page contains the expected mobile and HUD entry points', () => {
-  assert.match(html, /id="stick"/);
-  assert.match(html, /id="collect"/);
-  assert.match(html, /id="attack"/);
-  assert.match(html, /id="overlay"/);
-  assert.match(html, /id="bag"/);
-  assert.match(html, /id="pause"/);
+  for (const id of ['stick', 'collect', 'attack', 'overlay', 'bag', 'pause']) {
+    assert.ok(html.includes('id="' + id + '"'), 'missing element: ' + id);
+  }
 });
 
 test('game module parses as JavaScript without executing browser code', () => {
   assert.ok(moduleScript, 'module script exists');
   const check = spawnSync(process.execPath, ['--check', '--input-type=module'], {
-    input: moduleScript[1],
+    input: moduleScript,
     encoding: 'utf8'
   });
   assert.equal(check.status, 0, check.stderr || check.stdout);
 });
 
 test('keyboard and touch movement paths are both present', () => {
-  assert.match(html, /keys\\.KeyD/);
-  assert.match(html, /keys\\.ArrowRight/);
-  assert.match(html, /inputX/);
-  assert.match(html, /pointermove/);
+  for (const token of ['keys.KeyD', 'keys.ArrowRight', 'inputX', 'pointermove']) {
+    assert.ok(html.includes(token), 'missing movement path: ' + token);
+  }
 });
 
 test('survival pack supports consumables and a scrap medkit recipe', () => {
-  assert.match(html, /waterItems/);
-  assert.match(html, /food/);
-  assert.match(html, /CRAFT MEDKIT/);
-  assert.match(html, /scrap>=3/);
+  for (const token of ['waterItems', 'food', 'CRAFT MEDKIT', 'scrap>=3']) {
+    assert.ok(html.includes(token), 'missing inventory feature: ' + token);
+  }
 });
 
 test('dead runs cannot be autosaved or restored as a live survivor', () => {
-  assert.match(html, /if\\(dead\\)return false/);
-  assert.match(html, /if\\(!dead\\)saveGame\\(true\\)/);
-  assert.match(html, /Number\\(d\\.health\\)<=0/);
-  assert.match(html, /localStorage\\.removeItem\\(SAVE_KEY\\)/);
+  for (const token of ['if(dead)return false', 'if(!dead)saveGame(true)', 'Number(d.health)<=0', 'localStorage.removeItem(SAVE_KEY)']) {
+    assert.ok(html.includes(token), 'missing save-safety guard: ' + token);
+  }
 });
 
 test('pause, resume and restart controls are wired', () => {
-  assert.match(html, /function pauseGame\\(/);
-  assert.match(html, /function restartRun\\(/);
-  assert.match(html, /Escape/);
+  for (const token of ['function pauseGame(', 'function restartRun(', 'Escape']) {
+    assert.ok(html.includes(token), 'missing pause feature: ' + token);
+  }
 });
