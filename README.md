@@ -11,6 +11,9 @@ The game loads Three.js from jsDelivr, so an internet connection is required.
 - Third-person follow camera and low-poly player character
 - Procedurally placed ruined buildings, dead trees, rocks and supply crates
 - Touchscreen movement stick, camera drag and sprint controls
+- Keyboard movement with WASD or arrow keys
+- Pause menu, restart flow and survivor pack inventory
+- Consumable canned food and bottled water, plus scrap-based field medkit crafting
 - Hostile creatures that pursue and damage the player
 - Close-range melee attack with enemy health and kill tracking
 - Health, water and hunger survival meters
@@ -24,15 +27,17 @@ The game loads Three.js from jsDelivr, so an internet connection is required.
 - Attack: hit nearby enemies
 - Scavenge: collect a nearby supply crate
 - Save: manually save the current run
-- Keyboard: WASD/arrow movement is planned; Space attacks, E scavenges, Shift sprints
+- Keyboard: WASD/arrow keys move, Space attacks, E scavenges, I opens the pack, Escape pauses, Shift sprints
+- Pack: use food and water; craft and immediately use a field medkit for 3 scrap
+- Pause menu: resume, save now or restart the run
 
 ## Development roadmap
-1. Core survival loop, enemy AI and persistent save system
-2. Inventory screen, equipment and item use
-3. Crafting, weapons, tools and building
-4. More enemy types, combat feedback and balancing
-5. Expanded world, landmarks, interiors and exploration objectives
-6. Audio, UI polish, settings and accessibility
-7. Performance testing and Android packaging
+1. Stabilize the survival loop, controls, inventory and save/death handling
+2. Split the monolithic prototype into maintainable gameplay modules
+3. Add equipment slots, weapon variety, tools and deeper crafting/building
+4. Add enemy archetypes, navigation, hit reactions and balanced combat
+5. Expand the world with landmarks, interiors, quests and progression
+6. Add audio, animation, settings, accessibility and performance profiles
+7. Run browser/device testing and package a signed Android build
 
-This is an active prototype, not a finished or release-ready indie game. Features should be tested on target Android devices before being described as production-ready.
+This is an active prototype, not a finished or release-ready indie game. Automated repository checks run before GitHub Pages deployment. These checks validate the page structure, core gameplay hooks and JavaScript module syntax; they do not replace hands-on browser or Android device testing. The project is still a prototype and does not yet produce an installable Android APK.
