@@ -1,0 +1,48 @@
+import { test, expect } from '@playwright/test';
+
+async function openGame(page, viewport) {
+  await page.setViewportSize(viewport);
+  const pageErrors = [];
+  const consoleErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  await page.goto('/');
+  await expect(page.locator('canvas')).toBeVisible({ timeout: 20000 });
+  await expect(page.locator('#brand')).toContainText('WASTELAND');
+  await expect(page.locator('#objective')).toContainText('OUTPOST OBJECTIVE');
+  await page.waitForTimeout(1200);
+  expect(pageErrors, 'uncaught browser exceptions').toEqual([]);
+  expect(consoleErrors, 'browser console errors').toEqual([]);
+  return { pageErrors, consoleErrors };
+}
+
+test('desktop browser starts the 3D scene without runtime errors', async ({ page }) => {
+  await openGame(page, { width: 1280, height: 800 });
+  const canvas = page.locator('canvas');
+  await expect(canvas).toHaveJSProperty('width', 1280);
+  await expect(page.locator('#health')).toHaveText('100');
+});
+
+test('mobile-sized browser starts and shows touch controls', async ({ page }) => {
+  await openGame(page, { width: 390, height: 844 });
+  await expect(page.locator('#stick')).toBeVisible();
+  await expect(page.locator('#collect')).toBeVisible();
+  await expect(page.locator('#attack')).toBeVisible();
+  await expect(page.locator('#bag')).toBeVisible();
+  await expect(page.locator('#pause')).toBeVisible();
+});
+
+test('pause, resume and survivor pack interactions work', async ({ page }) => {
+  await openGame(page, { width: 390, height: 844 });
+  await page.locator('#pause').click();
+  await expect(page.locator('#dialogTitle')).toHaveText('PAUSED');
+  await page.getByRole('button', { name: 'RESUME' }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+  await page.locator('#bag').click();
+  await expect(page.locator('#dialogTitle')).toHaveText('SURVIVOR PACK');
+  await expect(page.getByRole('button', { name: /CLOSE/ })).toBeVisible();
+  await page.getByRole('button', { name: /CLOSE/ }).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+});
