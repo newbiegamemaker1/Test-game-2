@@ -16,6 +16,14 @@ test('game page contains the expected mobile and HUD entry points', () => {
   }
 });
 
+
+test('every statically referenced DOM id exists in the page', () => {
+  const referenced = [...moduleScript.matchAll(/\$\('([A-Za-z][A-Za-z0-9_-]*)'\)/g)]
+    .map(match => match[1]);
+  const missing = [...new Set(referenced)].filter(id => !html.includes('id="' + id + '"'));
+  assert.deepEqual(missing, [], 'missing DOM elements referenced by the game: ' + missing.join(', '));
+});
+
 test('game module parses as JavaScript without executing browser code', () => {
   assert.ok(moduleScript, 'module script exists');
   const check = spawnSync(process.execPath, ['--check', '--input-type=module'], {
