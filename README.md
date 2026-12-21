@@ -18,6 +18,7 @@ The game loads Three.js from jsDelivr, so an internet connection is required.
 - Close-range melee attack with enemy health and kill tracking
 - Health, water and hunger survival meters
 - Scavenging crates for water, food and scrap
+- A tracked outpost objective: secure three caches and eliminate two hostiles for a scrap reward
 - Automatic local save, manual save and resume after reopening the game
 
 ## Controls
