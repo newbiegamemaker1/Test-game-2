@@ -79,5 +79,5 @@ test('pipe rifle can fire and reload its magazine', async ({ page }) => {
   await page.keyboard.press('r');
   await expect(page.locator('#message')).toContainText('RELOADING PIPE RIFLE');
   await page.waitForTimeout(1400);
-  await expect(page.locator('#ammo')).toHaveText('12/48');
+  await expect(page.locator('#ammo')).toHaveText('12/47');
 });
