@@ -57,3 +57,16 @@ test('weapon swap updates the equipped weapon and ammunition HUD', async ({ page
   await page.locator('#weapon').click();
   await expect(page.locator('#weaponName')).toHaveText('RUSTY MACHETE');
 });
+
+
+test('record a short gameplay walkthrough with weapon switching and attacks', async ({ page }) => {
+  await openGame(page, { width: 1280, height: 800 });
+  await page.locator('#weapon').click();
+  await page.waitForTimeout(500);
+  await page.locator('#attack').click();
+  await page.waitForTimeout(900);
+  await page.locator('#weapon').click();
+  await page.waitForTimeout(400);
+  await page.locator('#attack').click();
+  await page.waitForTimeout(1200);
+});
