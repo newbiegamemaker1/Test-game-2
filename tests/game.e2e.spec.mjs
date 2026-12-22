@@ -46,3 +46,14 @@ test('pause, resume and survivor pack interactions work', async ({ page }) => {
   await page.getByRole('button', { name: /CLOSE/ }).click();
   await expect(page.locator('#overlay')).toBeHidden();
 });
+
+
+test('weapon swap updates the equipped weapon and ammunition HUD', async ({ page }) => {
+  await openGame(page, { width: 1280, height: 800 });
+  await expect(page.locator('#weaponName')).toHaveText('RUSTY MACHETE');
+  await expect(page.locator('#ammo')).toHaveText('12');
+  await page.locator('#weapon').click();
+  await expect(page.locator('#weaponName')).toHaveText('PIPE RIFLE');
+  await page.locator('#weapon').click();
+  await expect(page.locator('#weaponName')).toHaveText('RUSTY MACHETE');
+});
