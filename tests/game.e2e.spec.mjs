@@ -51,7 +51,7 @@ test('pause, resume and survivor pack interactions work', async ({ page }) => {
 test('weapon swap updates the equipped weapon and ammunition HUD', async ({ page }) => {
   await openGame(page, { width: 1280, height: 800 });
   await expect(page.locator('#weaponName')).toHaveText('RUSTY MACHETE');
-  await expect(page.locator('#ammo')).toHaveText('12');
+  await expect(page.locator('#ammo')).toHaveText('12/48');
   await page.locator('#weapon').click();
   await expect(page.locator('#weaponName')).toHaveText('PIPE RIFLE');
   await page.locator('#weapon').click();
@@ -69,4 +69,15 @@ test('record a short gameplay walkthrough with weapon switching and attacks', as
   await page.waitForTimeout(400);
   await page.locator('#attack').click();
   await page.waitForTimeout(1200);
+});
+
+
+test('pipe rifle can fire and reload its magazine', async ({ page }) => {
+  await openGame(page, { width: 1280, height: 800 });
+  await page.locator('#weapon').click();
+  await page.locator('#attack').click();
+  await page.keyboard.press('r');
+  await expect(page.locator('#message')).toContainText('RELOADING PIPE RIFLE');
+  await page.waitForTimeout(1400);
+  await expect(page.locator('#ammo')).toHaveText('12/48');
 });
