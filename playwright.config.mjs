@@ -7,6 +7,8 @@ export default defineConfig({
   retries: 1,
   reporter: 'list',
   use: {
+    video: 'on',
+    screenshot: 'only-on-failure',
     baseURL: 'http://127.0.0.1:4173',
     ...devices['Desktop Chrome'],
     launchOptions: {
