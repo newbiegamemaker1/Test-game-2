@@ -81,3 +81,21 @@ test('pipe rifle can fire and reload its magazine', async ({ page }) => {
   await page.waitForTimeout(1400);
   await expect(page.locator('#ammo')).toHaveText('12/47');
 });
+
+
+test('keyboard movement is saved and restored after a browser reload', async ({ page }) => {
+  await openGame(page, { width: 1280, height: 800 });
+  await page.keyboard.down('w');
+  await page.waitForTimeout(900);
+  await page.keyboard.up('w');
+  await page.locator('#pause').click();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('wasteland_save_v1')));
+  expect(saved).not.toBeNull();
+  expect(Math.hypot(saved.player.x, saved.player.z)).toBeGreaterThan(0.5);
+  await page.reload();
+  await expect(page.locator('#message')).toContainText('SURVIVOR DATA RESTORED');
+  const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('wasteland_save_v1')));
+  expect(restored.player.x).toBeCloseTo(saved.player.x, 1);
+  expect(restored.player.z).toBeCloseTo(saved.player.z, 1);
+  expect(page.locator('#overlay')).toBeHidden();
+});
