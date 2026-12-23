@@ -1,33 +1,40 @@
 # WASTELAND — Unreal Engine 5.9 foundation
 
-This is the separate Unreal C++ project foundation. The existing Three.js browser prototype remains on `main`; this work lives on `unreal/ue5-foundation`.
+Separate Unreal C++ project on branch unreal/ue5-foundation. The browser prototype remains unchanged on main.
 
-## Current status
+## Implemented in source
+- UE 5.9 project descriptor and C++ game/editor targets.
+- Third-person Character with spring-arm camera and collision probe.
+- Camera-relative WASD movement, mouse look, jump and sprint.
+- Basic melee sweep and damage dispatch.
+- Hunger, thirst and health values with starvation/dehydration damage.
+- Visible primitive greybox body/head/weapon pending final art.
+- Game mode selecting the WASTELAND character.
+- Starter keyboard input mappings.
 
-- Unreal project descriptor and C++ game/editor targets are present.
-- Enhanced Input is enabled as a project plugin and module dependency.
-- **Not yet compiled or launched in Unreal Editor.** This repository/CI environment does not itself prove an Unreal Engine installation.
-- No playable Unreal level, imported art, packaged PC build, or Android APK is claimed at this stage.
+## Verification status
+This source has not been compiled or launched in Unreal Editor. The available GitHub connection does not provide an Unreal Engine installation, Windows build host or attached Android device. No packaged PC build or APK is claimed. The primitive character is a greybox placeholder, not the final cinematic survivor. No playable outpost level or production art assets are included.
 
-## Open locally
-
+## Local setup
 1. Install Unreal Engine 5.9 through the Epic Games Launcher.
-2. Install Visual Studio 2026 with Desktop development with C++ and Game development with C++ workloads.
-3. Install the Android platform components through Epic's Android setup documentation only when preparing the phone build.
-4. Open `WastelandUE.uproject`, allow project files to generate, then build the Development Editor target.
+2. Install Visual Studio with Desktop development with C++ and Game development with C++ workloads.
+3. Clone the repository and check out unreal/ue5-foundation.
+4. Open WastelandUE/WastelandUE.uproject and allow project files to generate.
+5. Build the Development Editor target, then launch the project.
+6. Read ASSET_PIPELINE.md before importing art.
 
-## Visual and platform direction
+## Controls in current source
+- WASD: move; mouse: look; Space: jump; Left Shift: sprint; left mouse: melee.
 
-The supplied cinematic outpost image is the art-direction reference, not an in-game asset. Build the PC environment first with authored or properly licensed meshes, materials, skeletal characters, animation assets, lighting and VFX. Keep mobile scalability separate: do not assume desktop Lumen/Nanite settings will run on the phone. Profile on the actual target device before selecting Android quality defaults.
+## Android direction
+Install the Android SDK/NDK/JDK versions required by the UE 5.9 toolchain through Turnkey/SDK Manager. Start with the mobile renderer, reduced material complexity, texture sizes and particle counts. Do not assume desktop Lumen/Nanite settings translate to the phone. Profile an actual APK on the user's Galaxy Note 20 Ultra before making performance claims.
 
-## Planned vertical slice
+## Next milestones
+1. Compile and validate controller in UE 5.9 editor.
+2. Replace primitives with licensed/original survivor and weapon assets; wire animation blueprint and sockets.
+3. Build greybox desert outpost with loot, cover, navigation and first hostile encounter.
+4. Add AI perception/state behavior, weapon equip/fire/reload, damage feedback and enemy death.
+5. Add inventory, consumables, save/load, objective progression and HUD.
+6. Add touch controls, package Android, and profile on the physical phone.
 
-1. Third-person survivor movement, camera and animation.
-2. Outpost greybox with traversal boundaries and interactable loot.
-3. Weapon equip, aiming, melee/firearm combat and enemy damage.
-4. Survival stats, inventory, consumables and save/load.
-5. Android touch controls, packaging and device profiling.
-
-## Asset provenance
-
-Only add assets with documented source and license. Keep purchased/marketplace assets out of Git unless their license explicitly permits redistribution.
+See ASSET_PIPELINE.md for visual requirements and import process.
