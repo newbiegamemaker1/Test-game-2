@@ -4,6 +4,8 @@
 #include "GameFramework/Character.h"
 #include "WastelandRaider.generated.h"
 
+class UStaticMeshComponent;
+
 UCLASS()
 class WASTELANDUE_API AWastelandRaider : public ACharacter
 {
