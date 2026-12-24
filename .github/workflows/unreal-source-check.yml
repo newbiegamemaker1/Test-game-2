@@ -1,0 +1,25 @@
+name: Unreal source integrity
+
+on:
+  push:
+    branches:
+      - unreal/ue5-foundation
+    paths:
+      - "WastelandUE/**"
+      - ".github/workflows/unreal-source-check.yml"
+  pull_request:
+    paths:
+      - "WastelandUE/**"
+      - ".github/workflows/unreal-source-check.yml"
+  workflow_dispatch:
+
+jobs:
+  source-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Unreal project structure and expected gameplay source
+        run: python WastelandUE/Tools/validate_project.py
