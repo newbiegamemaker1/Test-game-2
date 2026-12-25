@@ -9,13 +9,14 @@ Separate Unreal C++ project on branch `unreal/ue5-foundation`. The browser proto
 - Camera-relative movement, mouse look, jump and sprint.
 - Basic melee sweep and damage dispatch.
 - Hunger, thirst and health values with starvation/dehydration damage.
-- First hostile encounter: three greybox raiders spawn from the game mode, pursue the player within a detection radius, attack at close range, receive melee damage and are destroyed at zero health.
-- Primitive greybox body/head/weapon visuals only; no production character or enemy art yet.
+- Three greybox raiders pursue and attack the player; melee damage can destroy them.
+- Three supply caches can be targeted with E to award scrap and restore hunger/thirst.
+- Primitive greybox visuals only; these are gameplay placeholders, not production art.
 - Static source-integrity CI checks validate project structure and expected symbols. These checks are not an Unreal compile.
 
-## Verification status — read before assuming this is playable
+## Verification status
 
-This source has **not** been compiled or launched in Unreal Editor. The available GitHub connection does not provide an Unreal Engine installation, Windows build host or attached Android device. No packaged PC build or APK is claimed. The prototype still uses primitive meshes, has no authored desert outpost map, no animation blueprint, no weapon inventory/fire/reload system, no navmesh/pathfinding, no NPC dialogue, no loot loop, no save system and no production HUD.
+This source has **not** been compiled or launched in Unreal Editor. The GitHub connection does not provide an Unreal Engine installation, Windows build host or attached Android device. No packaged PC build or APK is claimed. There is no authored desert outpost map, animation blueprint, firearm inventory/fire/reload system, navmesh/pathfinding, NPC dialogue, save system or production HUD.
 
 ## Local setup
 
@@ -26,21 +27,21 @@ This source has **not** been compiled or launched in Unreal Editor. The availabl
 5. Build the Development Editor target, then launch the project.
 6. Read `ASSET_PIPELINE.md` before importing art.
 
-## Controls in current source
+## Controls
 
-- WASD: move; mouse: look; Space: jump; Left Shift: sprint; left mouse: melee.
+- WASD: move; mouse: look; Space: jump; Left Shift: sprint; left mouse: melee; E: collect a supply cache when facing it.
 
 ## Android direction
 
-Install the Android SDK/NDK/JDK versions required by the UE 5.9 toolchain through Turnkey/SDK Manager. Start with the mobile renderer, reduced material complexity, texture sizes and particle counts. Do not assume desktop Lumen/Nanite settings translate to the phone. Profile an actual APK on the user's Galaxy Note 20 Ultra before making performance claims.
+Use the Android SDK/NDK/JDK versions required by UE 5.9 through Turnkey/SDK Manager. Start with the mobile renderer, reduced material complexity, texture sizes and particle counts. Do not assume desktop Lumen/Nanite settings translate to the phone. Profile an actual APK on the user's Galaxy Note 20 Ultra before making performance claims.
 
 ## Next milestones
 
-1. Compile and validate controller and raider encounter in UE 5.9 editor.
-2. Replace primitives with licensed/original survivor and weapon assets; wire animation blueprint and sockets.
-3. Build greybox desert outpost with loot, cover, navigation and first hostile encounter.
-4. Add AI perception/state behavior, weapon equip/fire/reload, damage feedback and enemy death.
-5. Add inventory, consumables, save/load, objective progression and HUD.
+1. Compile and validate controller, raider encounter and supply cache interaction in UE 5.9 editor.
+2. Replace primitives with licensed/original survivor, enemy and weapon assets; wire animation blueprints and sockets.
+3. Build a greybox desert outpost with cover, navigation and hostile encounter lanes.
+4. Add AI perception/state behavior, firearm equip/fire/reload, damage feedback and enemy death.
+5. Add inventory UI, save/load, objective progression and HUD.
 6. Add touch controls, package Android, and profile on the physical phone.
 
 See `ASSET_PIPELINE.md` for visual requirements and import process.
