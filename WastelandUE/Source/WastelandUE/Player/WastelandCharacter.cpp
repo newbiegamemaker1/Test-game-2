@@ -10,6 +10,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 #include "UObject/ConstructorHelpers.h"
+#include "World/WastelandSupplyCache.h"
 
 AWastelandCharacter::AWastelandCharacter()
 {
@@ -46,7 +47,7 @@ AWastelandCharacter::AWastelandCharacter()
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
     if (CubeMesh.Succeeded()) { BodyVisual->SetStaticMesh(CubeMesh.Object); WeaponVisual->SetStaticMesh(CubeMesh.Object); }
-    if (SphereMesh.Succeeded()) { HeadVisual->SetStaticMesh(SphereMesh.Object); }
+    if (SphereMesh.Succeeded()) HeadVisual->SetStaticMesh(SphereMesh.Object);
     GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
     GetCharacterMovement()->bOrientRotationToMovement = true;
     GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f, 0.0f);
@@ -73,6 +74,7 @@ void AWastelandCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
     PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Pressed, this, &AWastelandCharacter::StartSprint);
     PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Released, this, &AWastelandCharacter::StopSprint);
     PlayerInputComponent->BindAction(TEXT("Attack"), IE_Pressed, this, &AWastelandCharacter::Attack);
+    PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &AWastelandCharacter::Interact);
 }
 void AWastelandCharacter::MoveForward(float Value)
 {
@@ -105,7 +107,20 @@ void AWastelandCharacter::Attack()
     }
     GetWorldTimerManager().SetTimer(AttackTimerHandle, this, &AWastelandCharacter::FinishAttack, 0.48f, false);
 }
+void AWastelandCharacter::Interact()
+{
+    if (!GetWorld()) return;
+    const FVector Start = GetActorLocation() + FVector(0.0f, 0.0f, 55.0f);
+    const FVector End = Start + GetActorForwardVector() * InteractionRange;
+    FCollisionQueryParams Params(SCENE_QUERY_STAT(WastelandInteract), false, this);
+    FHitResult Hit;
+    if (GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params))
+    {
+        if (AWastelandSupplyCache* Cache = Cast<AWastelandSupplyCache>(Hit.GetActor())) Cache->Collect();
+    }
+}
 void AWastelandCharacter::FinishAttack() { bIsAttacking = false; }
 void AWastelandCharacter::RestoreHunger(float Amount) { Hunger = FMath::Clamp(Hunger + FMath::Max(0.0f, Amount), 0.0f, 100.0f); }
 void AWastelandCharacter::RestoreThirst(float Amount) { Thirst = FMath::Clamp(Thirst + FMath::Max(0.0f, Amount), 0.0f, 100.0f); }
 void AWastelandCharacter::ApplyDamage(float Amount) { Health = FMath::Clamp(Health - FMath::Max(0.0f, Amount), 0.0f, 100.0f); }
+void AWastelandCharacter::AddScrap(int32 Amount) { Scrap = FMath::Max(0, Scrap + FMath::Max(0, Amount)); }
