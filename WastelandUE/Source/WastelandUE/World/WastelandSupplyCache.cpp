@@ -28,11 +28,17 @@ void AWastelandSupplyCache::Collect()
 {
     if (bCollected) return;
     bCollected = true;
-    if (AWastelandCharacter* Player = Cast<AWastelandCharacter>(GetWorld()->GetFirstPlayerController()->GetPawn()))
+    if (UWorld* World = GetWorld())
     {
-        Player->AddScrap(ScrapReward);
-        Player->RestoreHunger(FoodReward);
-        Player->RestoreThirst(WaterReward);
+        if (APlayerController* Controller = World->GetFirstPlayerController())
+        {
+            if (AWastelandCharacter* Player = Cast<AWastelandCharacter>(Controller->GetPawn()))
+            {
+                Player->AddScrap(ScrapReward);
+                Player->RestoreHunger(FoodReward);
+                Player->RestoreThirst(WaterReward);
+            }
+        }
     }
     Destroy();
 }
