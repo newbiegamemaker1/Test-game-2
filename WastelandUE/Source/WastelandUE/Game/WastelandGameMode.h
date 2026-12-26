@@ -5,6 +5,8 @@
 #include "WastelandGameMode.generated.h"
 
 UCLASS()
+class UStaticMesh;
+
 class WASTELANDUE_API AWastelandGameMode : public AGameModeBase
 {
     GENERATED_BODY()
@@ -15,4 +17,13 @@ public:
 
 private:
     void BuildGreyboxOutpost(UWorld* World);
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> CubeMesh;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> CylinderMesh;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> ConeMesh;
 };
