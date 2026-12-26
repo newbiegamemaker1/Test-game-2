@@ -34,6 +34,10 @@ for symbol in ("Collect", "AddScrap", "RestoreHunger", "RestoreThirst"):
 game_mode = (root / "Source/WastelandUE/Game/WastelandGameMode.cpp").read_text()
 assert "SpawnActor<AWastelandRaider>" in game_mode
 assert "SpawnActor<AWastelandSupplyCache>" in game_mode
+assert "BuildGreyboxOutpost(World)" in game_mode
+assert "LoadObject<UStaticMesh>" in game_mode
+assert "SpawnBlock(World" in game_mode
+assert "ADirectionalLight" in game_mode and "AExponentialHeightFog" in game_mode
 input_config = (root / "Config/DefaultInput.ini").read_text()
 assert 'ActionName="Interact",Key=E' in input_config
 print("WASTELAND Unreal source integrity checks passed.")
