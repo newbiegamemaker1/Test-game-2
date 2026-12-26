@@ -12,4 +12,7 @@ class WASTELANDUE_API AWastelandGameMode : public AGameModeBase
 public:
     AWastelandGameMode();
     virtual void StartPlay() override;
+
+private:
+    void BuildGreyboxOutpost(UWorld* World);
 };
