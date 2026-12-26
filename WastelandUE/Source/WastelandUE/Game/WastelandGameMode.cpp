@@ -12,6 +12,7 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "UObject/ConstructorHelpers.h"
 
 namespace
 {
@@ -34,6 +35,12 @@ namespace
 AWastelandGameMode::AWastelandGameMode()
 {
     DefaultPawnClass = AWastelandCharacter::StaticClass();
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cone(TEXT("/Engine/BasicShapes/Cone.Cone"));
+    if (Cube.Succeeded()) CubeMesh = Cube.Object;
+    if (Cylinder.Succeeded()) CylinderMesh = Cylinder.Object;
+    if (Cone.Succeeded()) ConeMesh = Cone.Object;
 }
 
 void AWastelandGameMode::StartPlay()
@@ -73,13 +80,10 @@ void AWastelandGameMode::BuildGreyboxOutpost(UWorld* World)
 {
     if (!World) return;
 
-    UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
-    UStaticMesh* Cylinder = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-    UStaticMesh* Cone = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cone.Cone"));
-    if (!Cube || !Cylinder || !Cone) return;
+    if (!CubeMesh || !CylinderMesh || !ConeMesh) return;
 
     // A solid slab provides reliable collision for the first greybox pass.
-    SpawnBlock(World, Cube, FVector(500.0f, 0.0f, -50.0f), FVector(28.0f, 22.0f, 0.5f));
+    SpawnBlock(World, CubeMesh, FVector(500.0f, 0.0f, -50.0f), FVector(28.0f, 22.0f, 0.5f));
     SpawnBlock(World, Cube, FVector(500.0f, 0.0f, -3.0f), FVector(11.0f, 2.2f, 0.12f));
 
     // Scrap-metal perimeter shelters and market stalls.
@@ -101,14 +105,14 @@ void AWastelandGameMode::BuildGreyboxOutpost(UWorld* World)
     SpawnBlock(World, Cube.Object, FVector(1110.0f, 430.0f, 280.0f), FVector(0.65f, 0.65f, 2.8f));
     SpawnBlock(World, Cube.Object, FVector(1110.0f, 430.0f, 560.0f), FVector(2.0f, 2.0f, 0.18f));
     SpawnBlock(World, Cube.Object, FVector(1110.0f, 430.0f, 650.0f), FVector(1.8f, 1.8f, 0.08f));
-    SpawnBlock(World, Cylinder, FVector(1050.0f, -400.0f, 90.0f), FVector(1.5f, 1.5f, 1.8f));
+    SpawnBlock(World, CylinderMesh, FVector(1050.0f, -400.0f, 90.0f), FVector(1.5f, 1.5f, 1.8f));
     SpawnBlock(World, Cylinder.Object, FVector(1170.0f, -410.0f, 90.0f), FVector(1.2f, 1.2f, 1.8f));
     for (int32 i = 0; i < 7; ++i)
     {
         SpawnBlock(World, Cube.Object, FVector(80.0f + i * 125.0f, -90.0f, 48.0f),
             FVector(0.8f, 0.45f, 0.48f), FRotator(0.0f, i % 2 ? 8.0f : -8.0f, 0.0f));
     }
-    SpawnBlock(World, Cone, FVector(1320.0f, 620.0f, 100.0f), FVector(3.5f, 3.5f, 2.2f));
+    SpawnBlock(World, ConeMesh, FVector(1320.0f, 620.0f, 100.0f), FVector(3.5f, 3.5f, 2.2f));
 
     // Warm directional sunlight and atmospheric haze. Art-direction values are
     // deliberately conservative so the scene remains usable on midrange PCs.
