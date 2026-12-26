@@ -3,6 +3,34 @@
 #include "AI/WastelandRaider.h"
 #include "World/WastelandSupplyCache.h"
 #include "Engine/World.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Engine/SkyAtmosphere.h"
+#include "Engine/SkyLight.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "UObject/ConstructorHelpers.h"
+
+namespace
+{
+    void SpawnBlock(UWorld* World, UStaticMesh* Mesh, const FVector& Location,
+        const FVector& Scale, const FRotator& Rotation = FRotator::ZeroRotator)
+    {
+        if (!World || !Mesh) return;
+        FActorSpawnParameters Params;
+        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        AStaticMeshActor* Actor = World->SpawnActor<AStaticMeshActor>(Location, Rotation, Params);
+        if (!Actor) return;
+        UStaticMeshComponent* Component = Actor->GetStaticMeshComponent();
+        Component->SetStaticMesh(Mesh);
+        Component->SetMobility(EComponentMobility::Static);
+        Component->SetWorldScale3D(Scale);
+        Component->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    }
+}
 
 AWastelandGameMode::AWastelandGameMode()
 {
@@ -12,7 +40,10 @@ AWastelandGameMode::AWastelandGameMode()
 void AWastelandGameMode::StartPlay()
 {
     Super::StartPlay();
-    if (!GetWorld()) return;
+    UWorld* World = GetWorld();
+    if (!World) return;
+
+    BuildGreyboxOutpost(World);
 
     const FVector RaiderSpawns[] = {
         FVector(760.0f, 180.0f, 100.0f),
@@ -23,7 +54,7 @@ void AWastelandGameMode::StartPlay()
     {
         FActorSpawnParameters Params;
         Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-        GetWorld()->SpawnActor<AWastelandRaider>(AWastelandRaider::StaticClass(), Location, FRotator::ZeroRotator, Params);
+        World->SpawnActor<AWastelandRaider>(AWastelandRaider::StaticClass(), Location, FRotator::ZeroRotator, Params);
     }
 
     const FVector CacheSpawns[] = {
@@ -35,6 +66,79 @@ void AWastelandGameMode::StartPlay()
     {
         FActorSpawnParameters Params;
         Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-        GetWorld()->SpawnActor<AWastelandSupplyCache>(AWastelandSupplyCache::StaticClass(), Location, FRotator::ZeroRotator, Params);
+        World->SpawnActor<AWastelandSupplyCache>(AWastelandSupplyCache::StaticClass(), Location, FRotator::ZeroRotator, Params);
+    }
+}
+
+void AWastelandGameMode::BuildGreyboxOutpost(UWorld* World)
+{
+    if (!World) return;
+
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Plane(TEXT("/Engine/BasicShapes/Plane.Plane"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cone(TEXT("/Engine/BasicShapes/Cone.Cone"));
+    if (!Cube.Succeeded() || !Plane.Succeeded() || !Cylinder.Succeeded() || !Cone.Succeeded()) return;
+
+    // Traversable ground plane and a central arrival lane.
+    SpawnBlock(World, Plane.Object, FVector(500.0f, 0.0f, -12.0f), FVector(28.0f, 22.0f, 1.0f));
+    SpawnBlock(World, Cube.Object, FVector(500.0f, 0.0f, -3.0f), FVector(11.0f, 2.2f, 0.12f));
+
+    // Scrap-metal perimeter shelters and market stalls.
+    const FVector ShelterBases[] = {
+        FVector(180.0f, 520.0f, 105.0f), FVector(520.0f, 540.0f, 105.0f),
+        FVector(900.0f, 480.0f, 105.0f), FVector(250.0f, -520.0f, 105.0f),
+        FVector(680.0f, -540.0f, 105.0f)
+    };
+    for (int32 i = 0; i < UE_ARRAY_COUNT(ShelterBases); ++i)
+    {
+        const FVector P = ShelterBases[i];
+        SpawnBlock(World, Cube.Object, P, FVector(2.8f, 2.0f, 1.05f), FRotator(0.0f, i * 13.0f, 0.0f));
+        SpawnBlock(World, Cube.Object, P + FVector(0.0f, 0.0f, 225.0f), FVector(3.0f, 2.2f, 0.12f), FRotator(0.0f, i * 13.0f, 0.0f));
+        SpawnBlock(World, Cube.Object, P + FVector(0.0f, 185.0f, 110.0f), FVector(2.8f, 0.12f, 1.1f));
+        SpawnBlock(World, Cube.Object, P + FVector(0.0f, -185.0f, 110.0f), FVector(2.8f, 0.12f, 1.1f));
+    }
+
+    // Landmark watchtower, water tanks, barricades and cargo.
+    SpawnBlock(World, Cube.Object, FVector(1110.0f, 430.0f, 280.0f), FVector(0.65f, 0.65f, 2.8f));
+    SpawnBlock(World, Cube.Object, FVector(1110.0f, 430.0f, 560.0f), FVector(2.0f, 2.0f, 0.18f));
+    SpawnBlock(World, Cube.Object, FVector(1110.0f, 430.0f, 650.0f), FVector(1.8f, 1.8f, 0.08f));
+    SpawnBlock(World, Cylinder.Object, FVector(1050.0f, -400.0f, 90.0f), FVector(1.5f, 1.5f, 1.8f));
+    SpawnBlock(World, Cylinder.Object, FVector(1170.0f, -410.0f, 90.0f), FVector(1.2f, 1.2f, 1.8f));
+    for (int32 i = 0; i < 7; ++i)
+    {
+        SpawnBlock(World, Cube.Object, FVector(80.0f + i * 125.0f, -90.0f, 48.0f),
+            FVector(0.8f, 0.45f, 0.48f), FRotator(0.0f, i % 2 ? 8.0f : -8.0f, 0.0f));
+    }
+    SpawnBlock(World, Cone.Object, FVector(1320.0f, 620.0f, 100.0f), FVector(3.5f, 3.5f, 2.2f));
+
+    // Warm directional sunlight and atmospheric haze. Art-direction values are
+    // deliberately conservative so the scene remains usable on midrange PCs.
+    FActorSpawnParameters LightParams;
+    LightParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    if (ADirectionalLight* Sun = World->SpawnActor<ADirectionalLight>(
+        FVector::ZeroVector, FRotator(-28.0f, -32.0f, 0.0f), LightParams))
+    {
+        if (UDirectionalLightComponent* Light = Sun->GetLightComponent())
+        {
+            Light->SetIntensity(65000.0f);
+            Light->SetLightColor(FLinearColor(1.0f, 0.78f, 0.57f));
+        }
+    }
+    if (ASkyAtmosphere* Atmosphere = World->SpawnActor<ASkyAtmosphere>(FVector::ZeroVector, FRotator::ZeroRotator, LightParams))
+    {
+        Atmosphere->GetComponent()->SetMobility(EComponentMobility::Movable);
+    }
+    if (AExponentialHeightFog* Fog = World->SpawnActor<AExponentialHeightFog>(FVector::ZeroVector, FRotator::ZeroRotator, LightParams))
+    {
+        Fog->GetComponent()->FogDensity = 0.012f;
+        Fog->GetComponent()->FogHeightFalloff = 0.18f;
+        Fog->GetComponent()->StartDistance = 900.0f;
+    }
+    if (ASkyLight* Sky = World->SpawnActor<ASkyLight>(FVector::ZeroVector, FRotator::ZeroRotator, LightParams))
+    {
+        Sky->GetLightComponent()->SetMobility(EComponentMobility::Movable);
+        Sky->GetLightComponent()->SetIntensity(0.8f);
+        Sky->GetLightComponent()->bRealTimeCapture = true;
     }
 }
