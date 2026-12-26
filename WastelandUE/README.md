@@ -16,7 +16,7 @@ Separate Unreal C++ project on branch `unreal/ue5-foundation`. The browser proto
 
 ## Verification status
 
-This source has **not** been compiled or launched in Unreal Editor. The GitHub connection does not provide an Unreal Engine installation, Windows build host or attached Android device. No packaged PC build or APK is claimed. There is no authored desert outpost map, animation blueprint, firearm inventory/fire/reload system, navmesh/pathfinding, NPC dialogue, save system or production HUD.
+The generated outpost and gameplay code remain greybox source only. This source has **not** been compiled or launched in Unreal Editor. The GitHub connection does not provide an Unreal Engine installation, Windows build host or attached Android device. No packaged PC build or APK is claimed. There is no authored production-art desert outpost map, animation blueprint, firearm inventory/fire/reload system, navmesh/pathfinding, NPC dialogue, save system or production HUD. The runtime outpost uses engine primitive meshes and is not visually close to the cinematic concept reference yet.
 
 ## Local setup
 
