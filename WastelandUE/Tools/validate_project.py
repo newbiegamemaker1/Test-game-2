@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static integrity checks for WASTELAND's Unreal project. Not an Unreal compile."""
 import json
+import re
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -24,7 +25,7 @@ for symbol in ("MoveForward", "MoveRight", "StartSprint", "Attack", "Interact", 
     assert symbol in character, f"Missing player behavior: {symbol}"
 
 raider = (root / "Source/WastelandUE/AI/WastelandRaider.cpp").read_text()
-for symbol in ("DetectionRange", "TryAttack", "TakeDamage", "Destroy"):
+for symbol in ("DetectionRange", "TryAttack", "TakeDamage", "Destroy", "PlacedInWorldOrSpawned"):
     assert symbol in raider, f"Missing raider behavior: {symbol}"
 
 cache = (root / "Source/WastelandUE/World/WastelandSupplyCache.cpp").read_text()
@@ -39,6 +40,12 @@ assert "FObjectFinder<UStaticMesh>" in game_mode
 assert "CubeMesh = Cube.Object" in game_mode
 assert "SpawnBlock(World" in game_mode
 assert "ADirectionalLight" in game_mode and "AExponentialHeightFog" in game_mode
+assert not re.search(r"\bSpawnBlock\(World,\s*Cube\s*,", game_mode), "Undefined Cube mesh reference"
+assert not re.search(r"\bCube\.Object", game_mode), "Stale local Cube reference"
+assert not re.search(r"\bCylinder\.Object", game_mode), "Stale local Cylinder reference"
+game_mode_header = (root / "Source/WastelandUE/Game/WastelandGameMode.h").read_text()
+assert game_mode_header.index("class UStaticMesh;") < game_mode_header.index("UCLASS()"), "UStaticMesh forward declaration must precede UCLASS"
+
 input_config = (root / "Config/DefaultInput.ini").read_text()
 assert 'ActionName="Interact",Key=E' in input_config
 print("WASTELAND Unreal source integrity checks passed.")
