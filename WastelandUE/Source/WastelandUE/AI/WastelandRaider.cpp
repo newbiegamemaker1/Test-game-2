@@ -15,6 +15,7 @@ AWastelandRaider::AWastelandRaider()
     GetCharacterMovement()->bOrientRotationToMovement = true;
     GetCharacterMovement()->RotationRate = FRotator(0.0f, 420.0f, 0.0f);
     bUseControllerRotationYaw = false;
+    AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 
     RaiderBody = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RaiderBody"));
     RaiderBody->SetupAttachment(GetCapsuleComponent());
