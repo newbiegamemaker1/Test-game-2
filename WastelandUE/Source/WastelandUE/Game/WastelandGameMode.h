@@ -4,9 +4,9 @@
 #include "GameFramework/GameModeBase.h"
 #include "WastelandGameMode.generated.h"
 
-UCLASS()
 class UStaticMesh;
 
+UCLASS()
 class WASTELANDUE_API AWastelandGameMode : public AGameModeBase
 {
     GENERATED_BODY()
