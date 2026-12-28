@@ -41,8 +41,6 @@ assert "CubeMesh = Cube.Object" in game_mode
 assert "SpawnBlock(World" in game_mode
 assert "ADirectionalLight" in game_mode and "AExponentialHeightFog" in game_mode
 assert not re.search(r"\bSpawnBlock\(World,\s*Cube\s*,", game_mode), "Undefined Cube mesh reference"
-assert not re.search(r"\bCube\.Object", game_mode), "Stale local Cube reference"
-assert not re.search(r"\bCylinder\.Object", game_mode), "Stale local Cylinder reference"
 game_mode_header = (root / "Source/WastelandUE/Game/WastelandGameMode.h").read_text()
 assert game_mode_header.index("class UStaticMesh;") < game_mode_header.index("UCLASS()"), "UStaticMesh forward declaration must precede UCLASS"
 
