@@ -38,6 +38,9 @@ game_mode = (root / "Source/WastelandUE/Game/WastelandGameMode.cpp").read_text()
 assert "SpawnActor<AWastelandRaider>" in game_mode
 assert "SpawnActor<AWastelandSupplyCache>" in game_mode
 assert "BuildGreyboxOutpost(World)" in game_mode
+assert "GetFirstPlayerController()" in game_mode
+assert "SpawnLocation.Z = 92.0f" in game_mode
+assert "ETeleportType::TeleportPhysics" in game_mode
 assert "FObjectFinder<UStaticMesh>" in game_mode
 assert "CubeMesh = Cube.Object" in game_mode
 assert "SpawnBlock(World" in game_mode
