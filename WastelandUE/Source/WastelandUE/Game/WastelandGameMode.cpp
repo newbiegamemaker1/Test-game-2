@@ -9,6 +9,8 @@
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/SkyAtmosphere.h"
 #include "Engine/SkyLight.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
@@ -51,6 +53,20 @@ void AWastelandGameMode::StartPlay()
     if (!World) return;
 
     BuildGreyboxOutpost(World);
+
+    // The first greybox pass has no authored PlayerStart/map asset. Place the
+    // already-spawned default pawn on the generated slab instead of leaving
+    // its capsule intersecting the floor at the world origin.
+    if (APlayerController* PlayerController = World->GetFirstPlayerController())
+    {
+        if (APawn* PlayerPawn = PlayerController->GetPawn())
+        {
+            FVector SpawnLocation = PlayerPawn->GetActorLocation();
+            SpawnLocation.Z = 92.0f; // matches the 92 cm capsule half-height
+            PlayerPawn->SetActorLocation(SpawnLocation, false, nullptr, ETeleportType::TeleportPhysics);
+            PlayerPawn->SetActorRotation(FRotator(0.0f, 0.0f, 0.0f));
+        }
+    }
 
     const FVector RaiderSpawns[] = {
         FVector(760.0f, 180.0f, 100.0f),
