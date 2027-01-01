@@ -98,8 +98,9 @@ void AWastelandCharacter::Attack()
 {
     if (bIsAttacking || !GetWorld()) return;
     bIsAttacking = true;
+    const FRotator AimRotation = Controller ? FRotator(0.0f, Controller->GetControlRotation().Yaw, 0.0f) : GetActorRotation();
     const FVector Start = GetActorLocation() + FVector(0.0f, 0.0f, 55.0f);
-    const FVector End = Start + GetActorForwardVector() * AttackRange;
+    const FVector End = Start + AimRotation.Vector() * AttackRange;
     FCollisionQueryParams Params(SCENE_QUERY_STAT(WastelandMelee), false, this);
     FHitResult Hit;
     if (GetWorld()->SweepSingleByChannel(Hit, Start, End, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(58.0f), Params)) {
@@ -110,8 +111,11 @@ void AWastelandCharacter::Attack()
 void AWastelandCharacter::Interact()
 {
     if (!GetWorld()) return;
-    const FVector Start = GetActorLocation() + FVector(0.0f, 0.0f, 55.0f);
-    const FVector End = Start + GetActorForwardVector() * InteractionRange;
+    FVector ViewLocation = GetActorLocation() + FVector(0.0f, 0.0f, 55.0f);
+    FRotator ViewRotation = GetActorRotation();
+    if (Controller) Controller->GetPlayerViewPoint(ViewLocation, ViewRotation);
+    const FVector Start = ViewLocation;
+    const FVector End = Start + ViewRotation.Vector() * InteractionRange;
     FCollisionQueryParams Params(SCENE_QUERY_STAT(WastelandInteract), false, this);
     FHitResult Hit;
     if (GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params))
