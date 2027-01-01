@@ -3,6 +3,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "AIController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Player/WastelandCharacter.h"
 #include "UObject/ConstructorHelpers.h"
@@ -15,6 +16,7 @@ AWastelandRaider::AWastelandRaider()
     GetCharacterMovement()->bOrientRotationToMovement = true;
     GetCharacterMovement()->RotationRate = FRotator(0.0f, 420.0f, 0.0f);
     bUseControllerRotationYaw = false;
+    AIControllerClass = AAIController::StaticClass();
     AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 
     RaiderBody = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RaiderBody"));
