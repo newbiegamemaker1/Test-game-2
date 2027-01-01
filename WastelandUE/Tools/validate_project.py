@@ -23,11 +23,11 @@ missing = [p for p in required if not (root / p).is_file()]
 assert not missing, f"Missing project files: {missing}"
 
 character = (root / "Source/WastelandUE/Player/WastelandCharacter.cpp").read_text()
-for symbol in ("MoveForward", "MoveRight", "StartSprint", "Attack", "Interact", "AddScrap", "RestoreHunger", "RestoreThirst"):
+for symbol in ("MoveForward", "MoveRight", "StartSprint", "Attack", "Interact", "AddScrap", "RestoreHunger", "RestoreThirst", "Controller->GetControlRotation().Yaw", "Controller->GetPlayerViewPoint"):
     assert symbol in character, f"Missing player behavior: {symbol}"
 
 raider = (root / "Source/WastelandUE/AI/WastelandRaider.cpp").read_text()
-for symbol in ("DetectionRange", "TryAttack", "TakeDamage", "Destroy", "PlacedInWorldOrSpawned"):
+for symbol in ("DetectionRange", "TryAttack", "TakeDamage", "Destroy", "AIControllerClass = AAIController::StaticClass()", "PlacedInWorldOrSpawned"):
     assert symbol in raider, f"Missing raider behavior: {symbol}"
 
 cache = (root / "Source/WastelandUE/World/WastelandSupplyCache.cpp").read_text()
